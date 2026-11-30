@@ -300,7 +300,7 @@ After a service visit you compare 15 sensor channels before and after, each with
 **False Discovery Rate (FDR) control:** A less strict method that limits the expected share of false discoveries among all discoveries. The Benjamini-Hochberg procedure is the usual one.
 
 :::tip[Instrument it]
-Sensor data lies in quiet, statistical ways. Sample a vibration signal too slowly and a real fault aliases into a frequency that is not there; log only when a threshold trips and your history is biased toward trouble it never saw the start of; average away a transient and the spike that mattered disappears. Before you trust a number off an instrument, whether on a scope or on a live dashboard like [siliconwit.io's public devices](https://siliconwit.io/public-devices), ask how it was sampled, how it was aggregated, and what it left out. A measurement you cannot defend statistically is one you should not act on.
+Sensor data lies in quiet, statistical ways. Sample a vibration signal too slowly and a real fault aliases to a frequency that is not there; log only when a threshold trips and your history is biased toward trouble whose start it never saw; average away a transient and the spike that mattered disappears. Before you trust a number from an instrument, ask how it was sampled, how it was aggregated, and what it left out. Practise on real records, such as the live readings at [siliconwit.io/public-devices](https://siliconwit.io/public-devices), and see how a one-minute average and the raw samples tell different stories.
 :::
 
 ## Practical Checklist for Engineering Data

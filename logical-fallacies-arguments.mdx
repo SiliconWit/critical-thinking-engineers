@@ -331,6 +331,108 @@ Saying "that is a fallacy" in a meeting starts a quarrel. A question usually cor
   </Card>
 </CardGrid>
 
+## Practice problems
+
+Each problem tests a fallacy from this lesson with numbers, so that the weak argument and the valid one can be compared: the Texas sharpshooter, the false dichotomy and the nirvana fallacy. The numbers come from a short script, and the simulation uses `numpy.random.default_rng(42)`.
+
+### Problem 1: The three best chillers
+
+A supplier treats the coils of 20 chillers with a new coating and reports: "Energy use fell by about 9% at our three best sites." Chiller energy changes from month to month with load and weather, and at these sites a change of one month has a standard deviation of about 6%, with or without any coating.
+
+**Given:**
+- 20 chillers; the brochure shows the 3 largest falls
+- Assume the coating does nothing: each change is random, normal, with mean 0 and standard deviation 6%
+- Simulation: 200 000 sets of 20 chillers
+
+**Find:** the average fall of the best 3 of 20 when the coating does nothing, the chance that the best 3 average at least 8%, and the standard error of the mean of all 20.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Why the best 3 mislead.** Choosing the top of 20 results paints the target after the shots. The question is what the top 3 look like when there is no effect at all. ✅
+
+2. **Average of the best 3 from noise.** The simulation gives a fall of 8.82% for the mean of the 3 best of 20, while the mean of all 20 is 0.00%. The single best site averages a fall of 11.2%. ✅
+
+3. **Chance of a brochure like this one.** The mean of the best 3 reaches a fall of 8% or more in 63% of the simulated sets. A coating that does nothing would give this brochure more often than not. ✅
+
+4. **What the full set can show.** The mean of all 20 has a standard error of $6 / \sqrt{20} = 1.34\%$. A real effect larger than about $1.96 \times 1.34 = 2.63\%$ would stand out in the mean of all 20 sites, and that is the number to ask for. ✅
+
+5. **Answer and check.** <span data-check="8.82" data-unit="%" data-label="Mean fall of the best 3 from noise" /> <span data-check="63" data-unit="%" data-label="Chance the best 3 average at least 8%" /> <span data-check="1.34" data-unit="%" data-label="Standard error of the mean of 20" /> A fall of about 9% at the three best sites is what pure noise gives, so the brochure says nothing about the coating. Check: the claim and the noise agree because the supplier chose 3 of 20 after the results came in. Ask for all 20 results; their mean, with its standard error of 1.3%, is a fair test. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Replace every valve, or wait for failures?
+
+A water plant has 40 old control valves. In a meeting, someone says: "Either we replace all 40 now, or we wait for them to fail one by one." A third option is missing: inspect every valve and replace only the ones that the inspection flags.
+
+**Given:**
+- Replacing one valve: USD 900; a failure in service costs USD 2,500 in downtime and repair, plus the USD 900 valve
+- Each valve fails within the year with probability 0.15
+- Inspection: USD 60 a valve; it flags 80% of the valves that would fail, and 10% of the good ones
+
+**Find:** the expected cost for one year of each of the three options.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Replace all now.** $40 \times 900 = 36{,}000$ USD. ✅
+
+2. **Wait for failures.** $40 \times 0.15 = 6$ expected failures, each costing $2{,}500 + 900 = 3{,}400$ USD: $6 \times 3{,}400 = 20{,}400$ USD. ✅
+
+3. **Inspect and replace the flagged valves.** Of the 6 valves that would fail, $0.8 \times 6 = 4.8$ are flagged and $1.2$ are missed. Of the 34 good valves, $0.1 \times 34 = 3.4$ are flagged by mistake:
+   $$
+   40 \times 60 + (4.8 + 3.4) \times 900 + 1.2 \times 3{,}400 = 13{,}860 \text{ USD}
+   $$
+   ✅
+
+4. **Compare.** The option that the meeting left out costs 6,540 USD less than waiting and 22,140 USD less than replacing all. ✅
+
+5. **Answer and check.** <span data-check="36000" data-unit="USD" data-label="Replace all now" /> <span data-check="20400" data-unit="USD" data-label="Wait for failures" /> <span data-check="13860" data-unit="USD" data-label="Inspect and replace the flagged valves" /> Inspection costs about 13,900 USD, the lowest of the three, and it was not on the list. Check: the inspection replaces about 8 valves, not 40, and still prevents 4.8 of the 6 expected failures. The two options in the meeting were the two ends of a range, which is the usual shape of a false dichotomy. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: "The leak sensor misses one leak in ten"
+
+A building has about 6 serious water leaks a year. A leak found late costs USD 4,000 in damage, and a leak found early costs USD 500. A leak detection system would cost USD 2,500 a year. An engineer argues against it: "It misses one leak in ten, and it gives false alarms, so it is no use."
+
+**Given:**
+- 6 leaks a year; USD 4,000 each if found late, USD 500 if found early
+- The system finds 90% of leaks early; it costs USD 2,500 a year
+- 12 false alarms a year, USD 50 each to check
+
+**Find:** the expected yearly cost without the system, the cost with it, the saving, and the detection rate at which the system just pays for itself.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Without the system.** $6 \times 4{,}000 = 24{,}000$ USD a year. ✅
+
+2. **With the system.** The system itself, the false alarms, and the leaks found early or late:
+   $$
+   2{,}500 + 12 \times 50 + 6 \times (0.9 \times 500 + 0.1 \times 4{,}000) = 8{,}200 \text{ USD}
+   $$
+   ✅
+
+3. **Saving.** $24{,}000 - 8{,}200 = 15{,}800$ USD a year. ✅
+
+4. **Break-even detection rate.** Each leak found early saves $4{,}000 - 500 = 3{,}500$ USD. The system pays for itself when $d \times 6 \times 3{,}500 = 2{,}500 + 600$, so $d = 0.148$. ✅
+
+5. **Answer and check.** <span data-check="24000" data-unit="USD per year" data-label="Cost without the system" /> <span data-check="8200" data-unit="USD per year" data-label="Cost with the system" /> <span data-check="15800" data-unit="USD per year" data-label="Saving" /> <span data-check="14.8" data-unit="%" data-label="Break-even detection rate" /> The system saves about 15,800 USD a year, although it misses one leak in ten. Check: it would pay for itself even if it found only 15% of the leaks, so the missed 10% does not decide the question. The fair comparison is with the present state, not with a perfect sensor. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />

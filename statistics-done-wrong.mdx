@@ -328,6 +328,100 @@ Before you draw a conclusion from data, go through this list:
 8. **Repeatability.** Would another person who repeated the test get the same result? Has anyone tried?
 </Steps>
 
+## Practice problems
+
+Each problem shows a way that honest data give a wrong answer, with the tools of this lesson: the power of a small sample, regression to the mean after a bad month, and what a p-value below 0.05 does not mean. The numbers come from a short script with `numpy` and `scipy`, and the simulations use `numpy.random.default_rng(42)`.
+
+### Problem 1: Three runs of a new impeller
+
+A pump maker wants to know whether a new impeller saves energy. A technician runs the old and the new impeller 3 times each on a test loop. Suppose the new impeller really saves 1.3 kWh a day, and one run scatters with a standard deviation of 1.5 kWh.
+
+**Given:**
+- True saving $d = 1.3$ kWh a day; scatter of one run $s = 1.5$ kWh
+- Two-sample t-test at $p < 0.05$
+- Simulation: 20 000 repeats of the whole test for each sample size
+
+**Find:** the chance that 3 runs of each impeller give $p < 0.05$ (the power), and the number of runs of each that gives a power of 80%.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Power with 3 runs.** The simulation finds $p < 0.05$ in 13.5% of the repeats. The exact value from the noncentral t-distribution is 13.2%. ✅
+
+2. **What that means.** In about 87 tests of 100, a real saving of 1.3 kWh a day would be reported as "no significant difference". ✅
+
+3. **More runs.** The simulated power rises with the sample: 23% with 5 runs, 45% with 10, 76% with 20. ✅
+
+4. **Runs for 80%.** The exact power is 78.2% with 21 runs of each, and 80.2% with 22. The simulation gives 80.4% with 22. ✅
+
+5. **Answer and check.** <span data-check="13.5" data-unit="%" data-label="Power with 3 runs of each" data-tol="0.5" /> <span data-check="22" data-unit="runs of each" data-label="Runs for 80% power" /> Three runs of each would miss a real saving almost nine times in ten; 22 runs of each are needed for 80% power. Check: with 3 runs, "not significant" is the expected result whether the saving is real or not, so it is not evidence that the impeller does nothing. Decide the number of runs before the test, from the smallest saving that would matter. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: The worst site gets a visit
+
+A company counts the breakdowns at 10 sites each month. Every site has the same true rate, 4 breakdowns a month on average, and the counts vary by chance (a Poisson distribution). Each month the manager sends an expert to the worst site, and the next month that site always looks better.
+
+**Given:**
+- 10 sites, each with Poisson counts of mean 4 a month, the same in every month
+- The visit has no effect at all
+- Simulation: 200 000 pairs of months
+
+**Find:** the average count of the worst site in the month that chose it, its average count the next month, and the apparent fall.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Why the worst site is chosen.** The worst of 10 sites is chosen because chance raised its count in that month. Its true rate is still 4. ✅
+
+2. **Worst month.** The simulation gives an average of 7.32 breakdowns for the worst of 10 sites. ✅
+
+3. **Next month.** The same site averages 4.00 breakdowns, its true rate, because the chance that raised it does not repeat. ✅
+
+4. **Apparent fall.** $1 - 4.00 / 7.32 = 0.453$. In 87% of the simulated cases, the chosen site has fewer breakdowns the next month. ✅
+
+5. **Answer and check.** <span data-check="7.32" data-unit="breakdowns" data-label="Worst site, month it was chosen" /> <span data-check="4.0" data-unit="breakdowns" data-label="Same site, next month" /> <span data-check="45" data-unit="%" data-label="Apparent fall from a visit with no effect" data-tol="1" /> A visit that does nothing appears to cut breakdowns by about 45%, and it appears to work almost nine times in ten. Check: to measure the visit, compare the visited site with a site that was nearly as bad and had no visit, or choose the visited sites at random from the worst few. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: How many "significant" savings are real?
+
+An energy team tests 200 small changes at a plant over a year: new set points, timers, motor settings. From experience, about 10% of such ideas really save energy. Each test is small, so it detects a real saving only half the time, and the team calls a change real when $p < 0.05$.
+
+**Given:**
+- 200 ideas tested; 10% real
+- Power 0.5 (a real saving gives $p < 0.05$ half the time)
+- A change with no effect gives $p < 0.05$ in 5% of tests
+
+**Find:** the number of real and false findings, the share of findings that are real, and the same share with a power of 0.8 or with a threshold of $p < 0.005$.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Count the real findings.** 20 ideas are real, and half of them reach $p < 0.05$: 10 findings. ✅
+
+2. **Count the false findings.** 180 ideas do nothing, and 5% of them reach $p < 0.05$ by chance: 9 findings. ✅
+
+3. **Share that is real.** $10 / (10 + 9) = 0.526$. About half of the "significant" savings are real, not 95%. ✅
+
+4. **Two fixes.** With a power of 0.8: 16 real findings against 9 false, a share of 64%. With $p < 0.005$: 0.9 false findings against 10 real (at the same power), a share of 91.7%. ✅
+
+5. **Answer and check.** <span data-check="10" data-unit="findings" data-label="Real findings" /> <span data-check="9" data-unit="findings" data-label="False findings" /> <span data-check="52.6" data-unit="%" data-label="Share of findings that are real" /> <span data-check="91.7" data-unit="%" data-label="Share with a threshold of 0.005" /> Only about 53% of the findings are real, so the team should expect almost half of its "proven" savings to vanish. Check: $p < 0.05$ says how rare the result would be if the change did nothing. It does not say how likely the change is to be real; that also depends on how many ideas are real at the start. A stricter threshold, or larger tests, raises the share. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />

@@ -352,6 +352,113 @@ Add assertions when you write the code. An alarm limit does the same work in a p
 
 Asking is a good use of what a team knows. A clear statement of the problem is what makes the answer fast.
 
+## Practice problems
+
+Each problem measures a debugging choice from this lesson: halving a chain of suspects, the order in which to test hypotheses, and how many runs an intermittent fault needs before you can see it or call it fixed. The numbers come from a short script, and the simulations use `numpy.random.default_rng(42)`.
+
+### Problem 1: One node that holds a field bus low
+
+A field bus links 60 meters in a long line across a plant. Since a storm, the bus fails, and the most likely cause is one damaged node that holds the line low. Each test means a walk to a junction box to disconnect part of the line and a check of the bus, about 15 minutes.
+
+**Given:**
+- 60 nodes in a known order; exactly one is faulty
+- One test: disconnect the line at a chosen point and see whether the rest of the bus works; 15 minutes
+- One at a time: test node 1, then node 2, and so on; after 59 clean nodes the 60th is known
+
+**Find:** the number of tests that halving needs in the worst case, the average number of tests one at a time, and the time of each method.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Halving.** Each test halves the suspects: 60, 30, 15, 8, 4, 2, 1. The worst case is
+   $$
+   \lceil \log_2 60 \rceil = 6 \text{ tests}
+   $$
+   An exact count over all 60 positions gives an average of 5.93 tests. ✅
+
+2. **One at a time.** The faulty node is equally likely to be at any of the 60 places. The average is 30.48 tests; a simulation of 100 000 faults gives 30.48. ✅
+
+3. **Time.** Halving: at most $6 \times 15 = 90$ minutes. One at a time: $30.48 \times 15 = 457$ minutes on average, more than seven hours. ✅
+
+4. **What halving needs.** The nodes must be in a known order, and each test must give a clear answer: bus good or bus bad. If the bus fails only now and then, each test needs several minutes of watching, and Problem 3 shows how many. ✅
+
+5. **Answer and check.** <span data-check="6" data-unit="tests" data-label="Worst case with halving" /> <span data-check="30.48" data-unit="tests" data-label="Average tests one at a time" /> <span data-check="90" data-unit="min" data-label="Worst-case time with halving" /> Halving finds the node in at most 6 tests and 90 minutes, against about 30 tests and 7.6 hours on average one node at a time. Check: $2^6 = 64$, which is the first power of 2 not less than 60, so 6 tests are always enough and 5 are not. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Which hypothesis to test first
+
+A packing machine stops at random with a communication error. The team has three hypotheses and a rough probability for each, from the fault log and the symptoms. The tests take very different times.
+
+**Given:**
+- Loose connector: probability 0.5, test 10 minutes
+- Weak 24 V supply: probability 0.2, test 20 minutes
+- Firmware timing fault: probability 0.3, test 60 minutes
+- Each test gives a clear yes or no, and exactly one hypothesis is true
+
+**Find:** the expected time to find the cause with the best order, and with the order that starts with the firmware, the most interesting hypothesis.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Rule for the order.** Test first the hypothesis with the highest probability for each minute of testing: connector $0.5 / 10 = 0.05$, supply $0.2 / 20 = 0.01$, firmware $0.3 / 60 = 0.005$. ✅
+
+2. **Expected time, best order.** Connector, then supply, then firmware. You stop at the test that finds the cause:
+   $$
+   0.5 \times 10 + 0.2 \times 30 + 0.3 \times 90 = 38 \text{ min}
+   $$
+   ✅
+
+3. **Expected time, firmware first.** Firmware, then connector, then supply: $0.3 \times 60 + 0.5 \times 70 + 0.2 \times 90 = 71$ minutes. ✅
+
+4. **All six orders.** The script tries all of them: the times run from 38 to 79 minutes, and the order from step 1 is the best. ✅
+
+5. **Answer and check.** <span data-check="38" data-unit="min" data-label="Expected time, best order" /> <span data-check="71" data-unit="min" data-label="Expected time, firmware first" /> The best order finds the cause in 38 minutes on average, almost half the 71 minutes of the order that starts with the firmware. Check: a cheap test of a likely cause should come first, and the connector is both the cheapest and the most likely. If the firmware test took 5 minutes, its ratio would be 0.06 and it would move to the front. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: A fault that appears once in 25 runs
+
+A filling machine misses a bottle about once in 25 cycles of a test program, and one cycle of the program takes 3 minutes. Before you start to halve the suspects, you need to know how many cycles show the fault reliably. After a fix, the same number tells you how many clean cycles you need before you can say it is fixed.
+
+**Given:**
+- Fault probability per cycle $p = 1/25 = 0.04$; cycles are independent
+- 95% confidence
+- A stress setting (higher speed) raises the fault rate to $p = 1/5$
+
+**Find:** the number of cycles that shows the fault at least once with 95% probability, the time this takes, and the same with the stress setting.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Chance of no fault in n cycles.** $(1 - p)^n$. You need it to fall to 5%:
+   $$
+   n = \frac{\ln 0.05}{\ln 0.96} = 73.4
+   $$
+   so 74 cycles. ✅
+
+2. **Check by counting.** $1 - 0.96^{74} = 0.951$. A simulation of 100 000 faults gives 95.1% seen within 74 cycles, with an average of 25 cycles to the first fault. ✅
+
+3. **Time.** $74 \times 3 = 222$ minutes, almost four hours for each test of a hypothesis. ✅
+
+4. **With the stress setting.** $n = \ln 0.05 / \ln 0.8 = 13.4$, so 14 cycles, $14 \times 3 = 42$ minutes. ✅
+
+5. **Answer and check.** <span data-check="74" data-unit="cycles" data-label="Cycles to see the fault with 95% probability" /> <span data-check="222" data-unit="min" data-label="Time at 3 minutes a cycle" /> <span data-check="14" data-unit="cycles" data-label="Cycles with the stress setting" /> You need 74 clean cycles, nearly four hours, to say with 95% confidence that a fix worked; with the stress setting, 14 cycles in 42 minutes. Check: 10 clean cycles after a fix prove little, because a fault of 1 in 25 gives 10 clean cycles $0.96^{10} = 66\%$ of the time. The stress setting helps only if it raises the same fault, not a new one. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />

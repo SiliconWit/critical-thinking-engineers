@@ -430,6 +430,110 @@ A good decision carried out with energy is better than a perfect one carried out
 
 The exception is news that changes the basis of the decision. If the supplier you chose stops making the product, do not wait for the review date.
 
+## Practice problems
+
+Each problem uses a tool of this lesson on a real choice: a decision matrix with a sensitivity check, an expected cost that includes the price of a test, and a checklist judged by the errors it prevents. The numbers come from a short script, and the simulation uses `numpy.random.default_rng(42)`.
+
+### Problem 1: Choosing a level sensor for a water tank
+
+A town must choose a level sensor for its main water tank. Three types are offered, and the team agrees on four criteria and their weights before anyone scores. The question is whether the winner is firm or depends on one weight.
+
+**Given:**
+
+| Criterion | Weight | Radar | Ultrasonic | Pressure |
+|-----------|--------|-------|------------|----------|
+| Accuracy | 4 | 5 | 3 | 4 |
+| Purchase price | 3 | 2 | 4 | 5 |
+| Maintenance | 3 | 5 | 3 | 2 |
+| Ease of fitting | 2 | 4 | 4 | 3 |
+
+- Weights may range from 1 to 5
+
+**Find:** the total of each sensor, the lead of the winner, and the smallest change of a single weight that lets another sensor tie with the winner.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Totals.** Radar: $4 \times 5 + 3 \times 2 + 3 \times 5 + 2 \times 4 = 49$. Ultrasonic: 41. Pressure: 43. ✅
+
+2. **Lead.** Radar leads the pressure sensor by $49 - 43 = 6$ points. ✅
+
+3. **Which weights matter.** On price the pressure sensor scores 3 points more than radar, and on maintenance radar scores 3 points more. Each point of either weight moves the gap by 3, so the gap of 6 closes after a change of 2 points. ✅
+
+4. **Every single change.** The script tries every weight from 1 to 5 for each criterion. Only two changes produce a tie, and none produces a new winner: price raised from 3 to 5 gives 53 for both, and maintenance lowered from 3 to 1 gives 39 for both. ✅
+
+5. **Answer and check.** <span data-check="49" data-unit="points" data-label="Radar total" /> <span data-check="43" data-unit="points" data-label="Pressure sensor total" /> <span data-check="6" data-unit="points" data-label="Lead of the winner" /> <span data-check="2" data-unit="points" data-label="Smallest weight change that gives a tie" /> Radar wins with 49 points, 6 ahead, and no change of one weight within the scale lets another sensor win. Check: a tie needs the team to call price the most important criterion, or maintenance the least. Both are real positions, so the team should discuss those two weights, and not the others. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Pay for an oil test before you decide?
+
+A transformer bushing shows signs of age. Replacing it now costs USD 4,000. If you wait, there is a 20% chance that it fails within the year, and a failure costs USD 30,000 with the outage. An oil test costs USD 600 and is not perfect.
+
+**Given:**
+- Replace now: USD 4,000; failure if you wait: probability 0.2, cost USD 30,000
+- Oil test: USD 600; positive for 90% of failing bushings and for 10% of good ones
+- After the test, choose the cheaper action for the result you see
+
+**Find:** the expected cost without the test, the probability of a fault after a positive and after a negative result, and the expected cost with the test.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Without the test.** Waiting: $0.2 \times 30{,}000 = 6{,}000$ USD. Replacing: 4,000 USD. Without more information, replace now. ✅
+
+2. **After the test.** $P(\text{positive}) = 0.2 \times 0.9 + 0.8 \times 0.1 = 0.26$. After a positive result the probability of a fault is $0.18 / 0.26 = 0.692$, so replace: 4,000 USD. After a negative result it is $0.02 / 0.74 = 0.027$, so wait: $0.027 \times 30{,}000 = 811$ USD. ✅
+
+3. **Expected cost with the test.**
+   $$
+   600 + 0.26 \times 4{,}000 + 0.74 \times 811 = 2{,}240 \text{ USD}
+   $$
+   ✅
+
+4. **What the test is worth.** Without its price, the test lowers the expected cost from 4,000 to 1,640 USD, so the information is worth 2,360 USD. A perfect test would be worth 3,200 USD. ✅
+
+5. **Answer and check.** <span data-check="4000" data-unit="USD" data-label="Expected cost without the test" /> <span data-check="69.2" data-unit="%" data-label="Probability of a fault after a positive result" /> <span data-check="2.7" data-unit="%" data-label="Probability of a fault after a negative result" /> <span data-check="2240" data-unit="USD" data-label="Expected cost with the test" /> Buy the test: the expected cost falls from 4,000 to 2,240 USD, a saving of 1,760 USD. Check: a test has value only if its result can change the action. Here a negative result changes "replace" into "wait" for 74% of bushings. If both results led to replacement, the test would be worth nothing. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: A checklist for a boiler start
+
+A boiler is started 250 times a year by a procedure of 12 steps. An operator misses a step about 2% of the time, and a missed step costs on average USD 400 in a trip, a restart or a repair. A do-confirm checklist would catch 90% of the missed steps and adds 3 minutes to each start, at USD 20 an hour.
+
+**Given:**
+- 12 steps, each missed with probability 0.02, independently
+- 250 starts a year; USD 400 for each missed step
+- Checklist catches 90% of misses; 3 minutes a start at USD 20 an hour
+
+**Find:** the chance that a start has at least one missed step without and with the checklist, the missed steps a year in each case, and the net saving of the checklist.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Chance of a miss, no checklist.** $1 - 0.98^{12} = 0.215$, so about one start in five. A simulation of 100 000 starts gives 21.6%. ✅
+
+2. **With the checklist.** Each step is now missed with probability $0.02 \times 0.1 = 0.002$, so $1 - 0.998^{12} = 0.0237$, about one start in 42. ✅
+
+3. **Missed steps a year.** Without: $250 \times 12 \times 0.02 = 60$. With: 6. The checklist prevents 54 misses, worth $54 \times 400 = 21{,}600$ USD. ✅
+
+4. **Cost of the checklist.** $250 \times 3 = 750$ minutes, 12.5 hours, at USD 20 an hour: 250 USD a year. ✅
+
+5. **Answer and check.** <span data-check="21.5" data-unit="%" data-label="Chance of a miss without the checklist" /> <span data-check="2.37" data-unit="%" data-label="Chance of a miss with the checklist" /> <span data-check="21350" data-unit="USD per year" data-label="Net saving of the checklist" /> The checklist saves about 21,350 USD a year for 250 USD of time. Check: a 2% error rate feels small for one step, but 12 steps make it one start in five with an error. That is why a short checklist helps experienced people as much as new ones. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />

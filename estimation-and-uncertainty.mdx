@@ -406,6 +406,116 @@ Ask one question first: would a different value inside the range change the deci
 
 Precision that is not needed costs money and time. A 0.1% resistor where a 1% resistor would work costs more for no benefit. Match the effort to the decision.
 
+## Practice problems
+
+Each problem uses a tool of this lesson on a real decision: a Fermi estimate with a likely range, the rules for products and sums applied to a test result, and the number of readings that a confidence interval needs. The numbers come from a short script with `numpy` and `scipy`, and the simulation uses `numpy.random.default_rng(42)`.
+
+### Problem 1: What do the air leaks cost?
+
+A factory runs its compressors on two shifts, and at night you can hear air escape from many joints. The manager asks whether a leak survey is worth a budget line. Nobody has measured the leaks, so estimate the yearly cost of the electricity they waste.
+
+**Given:**
+
+| Factor | Best | Wrong by a factor of |
+|--------|------|----------------------|
+| Number of leaks | 20 | 2 |
+| Air lost per leak, litres per second | 1.0 | 2 |
+| Compressor power per litre per second of air, kW | 0.30 | 1.2 |
+| Running hours in a year | 6,000 | 1.3 |
+| Price of electricity, USD per kWh | 0.15 | 1.2 |
+
+**Find:** the best estimate of the yearly cost, the combined factor for the likely range, the likely range, and the order of magnitude.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Multiply the best values.** $20 \times 1.0 \times 0.30 = 6.0$ kW wasted while the compressors run. $6.0 \times 6{,}000 = 36{,}000$ kWh a year. $36{,}000 \times 0.15 = 5{,}400$ USD a year. ✅
+
+2. **Outer limits.** All factors low gives about 720 USD, and all high about 40,400 USD. This range is too wide to use, because all five guesses are unlikely to be wrong in the same direction. ✅
+
+3. **Combined factor.** Independent errors partly cancel. Add the squares of the logarithms of the factors:
+   $$
+   F = \exp\sqrt{(\ln 2)^2 + (\ln 2)^2 + (\ln 1.2)^2 + (\ln 1.3)^2 + (\ln 1.2)^2} = 2.85
+   $$
+   ✅
+
+4. **Likely range.** $5{,}400 / 2.85 = 1{,}900$ USD to $5{,}400 \times 2.85 = 15{,}400$ USD. A simulation with 200 000 draws, each factor wrong at random within its stated factor, gives 1,930 to 15,000 USD for the middle 95% of results. ✅
+
+5. **Answer and check.** <span data-check="5400" data-unit="USD per year" data-label="Best estimate of the leak cost" /> <span data-check="2.85" data-unit="" data-label="Combined factor" /> <span data-check="1900" data-unit="USD per year" data-label="Low end of the likely range" data-tol="50" /> <span data-check="15400" data-unit="USD per year" data-label="High end of the likely range" data-tol="200" /> The leaks cost about 5,400 USD a year, likely between 1,900 and 15,400 USD; $\log_{10} 5{,}400 = 3.73$, so the answer is thousands of USD a year, not hundreds and not tens of thousands. Check: a survey that costs less than about 1,900 USD pays within a year even at the low end. The two factors of 2 control the range, so counting the leaks on one night would narrow it most. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Is the new motor really 2 points better?
+
+A supplier claims that a new motor is 2 points more efficient than the old one. A test bench measures both. Efficiency is mechanical power out divided by electrical power in, and mechanical power is torque times speed. The old motor measures 90.0% and the new one 92.0%.
+
+**Given:**
+- Torque sensor: $\pm 1.0\%$; speed sensor: $\pm 0.2\%$; power meter: $\pm 1.0\%$ (limits, independent)
+- $\eta = T \omega / P$; measured $\eta_{old} = 90.0\%$, $\eta_{new} = 92.0\%$
+
+**Find:** the relative uncertainty of one efficiency, the uncertainty of each measured value in points, and the uncertainty of the 2.0 point difference.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Product rule.** $\eta$ is a product and a quotient, so the relative uncertainties add in quadrature:
+   $$
+   \frac{\delta \eta}{\eta} = \sqrt{0.010^2 + 0.002^2 + 0.010^2} = 0.0143
+   $$
+   ✅
+
+2. **In points.** New motor: $92.0 \times 0.0143 = 1.31$ points. Old motor: $90.0 \times 0.0143 = 1.29$ points. ✅
+
+3. **Sum rule for the difference.** The difference is a subtraction, so the absolute uncertainties add in quadrature:
+   $$
+   \delta(\eta_{new} - \eta_{old}) = \sqrt{1.31^2 + 1.29^2} = 1.84 \text{ points}
+   $$
+   ✅
+
+4. **The result.** The difference is $2.0 \pm 1.8$ points, so the true gain lies anywhere from about 0.2 to 3.8 points. ✅
+
+5. **Answer and check.** <span data-check="1.43" data-unit="%" data-label="Relative uncertainty of one efficiency" /> <span data-check="1.31" data-unit="points" data-label="Uncertainty of the new motor's efficiency" /> <span data-check="1.84" data-unit="points" data-label="Uncertainty of the difference" /> The test shows a gain of $2.0 \pm 1.8$ points: probably real, but it could be almost nothing or nearly twice the claim. Check: the uncertainty of the difference is larger than that of either reading, as the sum rule predicts. A worst-case sum of the three limits gives 2.2%, or $\pm 2.0$ points on each motor, and then the test could not show any gain at all. A better torque sensor would narrow it most. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: How many readings for a calibration check?
+
+A water utility checks a flow meter against a reference tank. Each run gives the meter's error in percent, and from earlier checks the scatter of a single run is about 0.8%. The utility wants to state the meter's mean error within $\pm 0.3\%$ at 95% confidence, and each run takes 20 minutes.
+
+**Given:**
+- Standard deviation of one run $s = 0.8\%$
+- Target half-width of the 95% interval: $0.3\%$
+- Half-width $= t \times s / \sqrt{n}$, with $t$ from the t-distribution with $n - 1$ degrees of freedom
+
+**Find:** the first guess from the normal value 1.96, the number of runs needed with the t-distribution, and the half-width that 10 runs would give.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **First guess with 1.96.** $n = (1.96 \times 0.8 / 0.3)^2 = 27.3$, so 28 runs. ✅
+
+2. **Check with the t-distribution.** With 28 runs, $t = 2.052$ and the half-width is $2.052 \times 0.8 / \sqrt{28} = 0.310\%$, still too wide. With 29 runs it is 0.304%. ✅
+
+3. **Smallest n that meets the target.** With 30 runs, $t = 2.045$ and the half-width is $2.045 \times 0.8 / \sqrt{30} = 0.299\%$. ✅
+
+4. **What 10 runs would give.** $t = 2.262$, so $2.262 \times 0.8 / \sqrt{10} = 0.57\%$, almost twice the target. ✅
+
+5. **Answer and check.** <span data-check="28" data-unit="runs" data-label="First guess with 1.96" /> <span data-check="30" data-unit="runs" data-label="Runs needed with the t-distribution" /> <span data-check="0.57" data-unit="%" data-label="Half-width with 10 runs" /> The check needs 30 runs, 10 hours of work, to state the mean error within $\pm 0.3\%$. Check: the half-width falls with $\sqrt{n}$. To go from 0.57% to 0.30% with the same $t$ would need $10 \times (0.57/0.30)^2 = 36$ runs, and the smaller $t$ of a larger sample reduces it to 30. If 10 hours is too long, the honest choice is to report the wider interval, not to claim 0.3%. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />

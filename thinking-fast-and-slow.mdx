@@ -248,6 +248,108 @@ A decision journal is one of the most useful tools against these errors. When yo
 5. **Review every three months.** Compare what you predicted with what happened. In time you learn where your intuition is reliable and where it is not.
 </Steps>
 
+## Practice problems
+
+Each problem gives System 2 a number to check against a fast judgment from this lesson: an anchor in a quote, a plan built only from what is in front of you, and an easy question answered in place of the hard one. The numbers come from a short script, and the simulation uses `numpy.random.default_rng(42)`.
+
+### Problem 1: A contractor's 40 days
+
+A contractor quotes 40 days to rewire a pumping station, and the team's own estimates, written after the quote, cluster around 42 days. Before anyone signs, the planner takes the durations of the last 12 rewiring jobs of a similar size from the records, as a check estimate that the anchor did not touch.
+
+**Given:**
+- Quote: 40 days
+- Past jobs, days: 52, 61, 45, 70, 48, 58, 66, 49, 55, 74, 50, 63
+
+**Find:** the median of the past jobs, the share of past jobs that finished within 40 days, the range from the 10th to the 90th percentile, and the ratio of the median to the quote.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Sort the past jobs.** 45, 48, 49, 50, 52, 55, 58, 61, 63, 66, 70, 74. The two middle values are 55 and 58, so the median is 56.5 days. The mean is 57.6 days. ✅
+
+2. **Jobs within 40 days.** None of the 12. The fastest took 45 days. ✅
+
+3. **Likely range.** The 10th and 90th percentiles are 48.1 and 69.6 days, so a typical job takes about 48 to 70 days. ✅
+
+4. **Ratio to the quote.** $56.5 / 40 = 1.41$. The quote is about 29% shorter than the median of the past jobs. ✅
+
+5. **Answer and check.** <span data-check="56.5" data-unit="days" data-label="Median of the past jobs" /> <span data-check="0" data-unit="%" data-label="Share of past jobs within 40 days" /> <span data-check="1.41" data-unit="" data-label="Ratio of the median to the quote" /> Plan for about 56 days, likely 48 to 70, not 40. Check: the team's 42 days sat close to the quote and far from every past job, which is the mark of an anchor. Ask the contractor what makes this job faster than all 12 earlier ones; if there is no answer, write 56 days into the plan. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: A commissioning plan built from the most likely days
+
+A plan for commissioning a water treatment unit has 6 tasks. The engineer writes the most likely duration of each, and the total, 18 days, goes to the client. Each task can also go faster or much slower, and the plan does not show this, because it shows only what the engineer saw.
+
+**Given:**
+
+| Task | Fastest, days | Most likely, days | Slowest, days |
+|------|---------------|-------------------|---------------|
+| Mechanical checks | 2 | 3 | 6 |
+| Electrical checks | 1 | 2 | 4 |
+| Control program tests | 3 | 4 | 8 |
+| Wet tests with clean water | 2 | 3 | 7 |
+| Chemical dosing setup | 1 | 2 | 5 |
+| Performance run | 3 | 4 | 9 |
+
+- Each task follows a triangular distribution with these three values, independently
+- Simulation: 200 000 projects
+
+**Find:** the sum of the mean durations, the chance of finishing within 18 days, and the duration with an 80% chance of being met.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Mean of each task.** For a triangular distribution the mean is (fastest + most likely + slowest)/3. Every task has a long slow side, so each mean is above the most likely value: for example $(3 + 4 + 9)/3 = 5.33$ days for the performance run. ✅
+
+2. **Sum of the means.** The six means add to 23.0 days, 5 days more than the sum of the most likely values. ✅
+
+3. **Chance of 18 days.** In the simulation only 1.24% of projects finish within 18 days. The median is 22.9 days. ✅
+
+4. **A date you can promise.** The 80th percentile of the simulated totals is 25.0 days. ✅
+
+5. **Answer and check.** <span data-check="23.0" data-unit="days" data-label="Sum of the mean durations" /> <span data-check="1.24" data-unit="%" data-label="Chance of finishing within 18 days" data-tol="0.1" /> <span data-check="25.0" data-unit="days" data-label="Duration with an 80% chance" /> The 18-day plan has about one chance in 80 of being met; 25 days has an 80% chance. Check: the sum of the most likely values is not the most likely total, because the possible delays are larger than the possible gains. And this still assumes that the list of tasks is complete; a pre-mortem would add the tasks that nobody wrote down. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: "The reading is very stable, so the sensor is accurate"
+
+Two temperature sensors are compared with a calibrated reference at 8 points. Sensor A gives a smooth, steady line, and the team calls it the accurate one. Sensor B jumps around. The easy question "which line is steadier?" has taken the place of the hard one, "which sensor is closer to the truth?"
+
+**Given:**
+- Errors of sensor A against the reference, °C: 0.78, 0.82, 0.80, 0.79, 0.83, 0.77, 0.81, 0.80
+- Errors of sensor B, °C: 0.35, $-0.20$, 0.10, 0.45, $-0.30$, 0.15, $-0.05$, 0.30
+- Root mean square (RMS) error $= \sqrt{\text{mean of the squared errors}}$
+
+**Find:** the mean error (the bias) and the standard deviation of each sensor, the RMS error of each, and the RMS error of sensor A after its bias is removed.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Sensor A.** Mean error $+0.80$ °C, standard deviation 0.020 °C. Very steady, and always 0.8 °C too high. ✅
+
+2. **Sensor B.** Mean error $+0.10$ °C, standard deviation 0.267 °C. Noisy, but centred near the truth. ✅
+
+3. **RMS error, the answer to the hard question.** Sensor A: 0.800 °C. Sensor B: 0.269 °C. As delivered, B is about three times closer to the truth. ✅
+
+4. **After a correction.** A steady bias can be removed with one offset. Sensor A with $-0.80$ °C applied has an RMS error of 0.019 °C, the best of all. ✅
+
+5. **Answer and check.** <span data-check="0.80" data-unit="°C" data-label="Bias of sensor A" /> <span data-check="0.800" data-unit="°C" data-label="RMS error of sensor A" /> <span data-check="0.269" data-unit="°C" data-label="RMS error of sensor B" /> <span data-check="0.019" data-unit="°C" data-label="RMS error of sensor A after the offset" /> As installed, sensor B is the more accurate one, with an RMS error of 0.27 °C against 0.80 °C. Check: steadiness answers "how repeatable?", not "how true?". Only a comparison with a reference answers the second question, and the same comparison shows that sensor A, once corrected, becomes the best sensor. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />

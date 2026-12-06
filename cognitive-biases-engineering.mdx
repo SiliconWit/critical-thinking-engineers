@@ -274,6 +274,105 @@ A fixed practice is more reliable than good intentions, because it does not depe
   </Card>
 </CardGrid>
 
+## Practice problems
+
+Each problem measures a bias from this lesson: survivorship in a reference list, confirmation bias in a table with four cells, and the overconfidence that the Dunning-Kruger effect describes. The numbers come from a short script with `numpy` and `scipy`.
+
+### Problem 1: The reference list for a pump controller
+
+A supplier offers a list of 14 sites where its pump controller has run for five years with no failure. You ask how many it sold in that year: 60. You call 20 of the other 46 buyers, chosen at random, and 9 of them say they replaced the controller after a failure.
+
+**Given:**
+- 60 controllers sold five years ago; 14 on the reference list, all with no failure
+- 20 of the other 46 buyers called; 9 report a failure that ended in replacement
+
+**Find:** the share of failures among the buyers you called, the expected number of failures among all 46 buyers who are not on the list, and the estimated share of failures among all 60 controllers.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Ask for the starting number.** The list shows 14 of 60 controllers, about one in four. The other 46 are the cases that the filter removed. ✅
+
+2. **Share among the buyers you called.** $9 / 20 = 0.45$, so 45% of the controllers you checked failed. ✅
+
+3. **Scale to the 46 buyers who are not on the list.** The 20 calls were chosen at random from them, so the best estimate is
+   $$
+   0.45 \times 46 = 20.7 \text{ failures}
+   $$
+   ✅
+
+4. **Share of all 60.** $20.7 / 60 = 0.345$, about one controller in three, against 0% on the list. ✅
+
+5. **Answer and check.** <span data-check="45" data-unit="%" data-label="Failure share among the buyers called" /> <span data-check="20.7" data-unit="controllers" data-label="Expected failures among the 46 not on the list" /> <span data-check="34.5" data-unit="%" data-label="Estimated failure share of all 60" /> About 35% of the controllers sold that year failed within five years, although the reference list shows none. Check: even if none of the 26 buyers you did not call had a failure, the 9 you found are already $9 / 60 = 15\%$ of all controllers, so "no failures" cannot describe the product. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Did the new firmware cause the resets?
+
+A data logger resets now and then. An engineer suspects firmware 2.1 and collects the cases that agree: "18 of the 20 units with the new firmware run well". A colleague asks for the other cells of the table.
+
+**Given:**
+- Firmware 2.1: 20 units, 2 reset in the month, 18 do not
+- Old firmware: 50 units, 4 reset in the month, 46 do not
+
+**Find:** the reset rate with each firmware and the ratio of the two rates.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Draw all four cells.** Confirmation bias looks at one cell, the one that agrees. A cause can only show itself as a difference between two rows, so all four counts are needed. ✅
+
+2. **Rate with firmware 2.1.** $2 / 20 = 0.10$, so 10% of the units reset. ✅
+
+3. **Rate with the old firmware.** $4 / 50 = 0.08$, so 8% of the units reset. ✅
+
+4. **Ratio.** $0.10 / 0.08 = 1.25$. With only 2 and 4 resets, a difference this small is what chance gives: a Fisher exact test on the four cells gives $p = 1.0$. ✅
+
+5. **Answer and check.** <span data-check="10" data-unit="%" data-label="Reset rate, firmware 2.1" /> <span data-check="8" data-unit="%" data-label="Reset rate, old firmware" /> <span data-check="1.25" data-unit="" data-label="Ratio of the two rates" /> The two rates are almost the same, so these data neither blame nor clear the new firmware. Check: "18 of 20 run well" sounded like evidence for the firmware, yet the old firmware does slightly better on the same measure, at 46 of 50. The next step is a test that can separate the causes, for example the same units with each firmware in turn. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: How sure is a technician who is "90% sure"?
+
+A maintenance planner gives a range for the time of each job, and says each range is 90% sure to contain the true time. At the end of the quarter, 20 jobs have a range and a true time. Only 11 true times fall inside their ranges.
+
+**Given:**
+- 20 ranges, each stated as 90% sure; 11 contain the true time
+- Assume errors follow a normal distribution: a range of $\pm z\sigma$ contains the true value with a probability set by $z$; for 90%, $z = 1.645$
+
+**Find:** the number of hits expected from a planner who is truly 90% sure, the probability of 11 or fewer hits from such a planner, and the factor by which the ranges must be wider.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Expected hits.** $20 \times 0.90 = 18$. ✅
+
+2. **Chance of 11 or fewer.** The number of hits follows a binomial distribution with $n = 20$ and $p = 0.9$:
+   $$
+   P(X \le 11) = 6.0 \times 10^{-5}
+   $$
+   That is about 6 chances in 100 000, so the ranges are too narrow, not unlucky. ✅
+
+3. **What the ranges really cover.** $11 / 20 = 55\%$. For a normal distribution, a range that contains 55% of the cases is $\pm 0.755\sigma$. ✅
+
+4. **Factor to widen.** $1.645 / 0.755 = 2.18$. Each range must be about twice as wide to be 90% sure. ✅
+
+5. **Answer and check.** <span data-check="18" data-unit="hits" data-label="Expected hits at 90%" /> <span data-check="0.006" data-unit="%" data-label="Chance of 11 or fewer hits" data-tol="0.001" /> <span data-check="2.18" data-unit="" data-label="Factor to widen the ranges" /> A planner who is truly 90% sure would hit about 18 times; 11 hits show ranges that cover about 55%, and they must be about 2.2 times wider. Check: confidence and knowledge are two different things, and only a record of hits can measure the gap. The planner's next ranges can be tested in the same way. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />

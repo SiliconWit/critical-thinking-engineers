@@ -412,6 +412,108 @@ In practice you seldom calculate. You ask: **"How likely is this evidence under 
 
 The belief after the evidence is called the posterior probability. How far it moves from the prior depends on how well the test separates the hypotheses. A test that gives the same result whatever the cause is useless, however technical it looks. Before you choose the next test in fault finding, ask: "Will its result be different under my competing hypotheses?" If not, choose another test.
 
+## Practice problems
+
+Each problem tests a claim of cause with the tools of this lesson: the chance that a correlation is only noise, Bayesian updates with two tests, and a control group that removes what changed for everyone. The numbers come from a short script with `numpy` and `scipy`, and the simulation uses `numpy.random.default_rng(42)`.
+
+### Problem 1: Humidity and controller faults
+
+A maintenance engineer plots the monthly count of controller faults against the mean humidity of the month. Over 12 months the correlation is $r = 0.45$, and the report says "humidity causes the faults". Before anyone buys dehumidifiers, ask how often pure noise gives a correlation this strong.
+
+**Given:**
+- $r = 0.45$ from $n = 12$ monthly points
+- Test statistic $t = r\sqrt{n - 2} / \sqrt{1 - r^2}$ with $n - 2$ degrees of freedom
+- Compare with the same $r$ from $n = 48$ months
+
+**Find:** the probability that two unrelated series of 12 points give $|r| \ge 0.45$, the same for 48 points, and the smallest $r$ that reaches $p = 0.05$ with 12 points.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Test statistic for 12 points.** $t = 0.45 \times \sqrt{10} / \sqrt{1 - 0.2025} = 1.593$, with 10 degrees of freedom. ✅
+
+2. **Chance from noise.** The two-sided tail of the t-distribution gives $p = 0.142$. A simulation of 100 000 pairs of unrelated series of 12 points gives $|r| \ge 0.45$ in 14.1% of the pairs, the same value. ✅
+
+3. **The same r from 48 months.** $t = 3.418$ with 46 degrees of freedom, so $p = 0.0013$, and the simulation gives 0.0015. ✅
+
+4. **The r needed with 12 points.** For $p = 0.05$ with 10 degrees of freedom, $r$ must reach 0.576. ✅
+
+5. **Answer and check.** <span data-check="14.2" data-unit="%" data-label="Chance of |r| of 0.45 or more from noise, 12 points" /> <span data-check="0.13" data-unit="%" data-label="Same chance with 48 points" /> <span data-check="0.576" data-unit="" data-label="Smallest r for p = 0.05 with 12 points" /> With 12 months, noise gives a correlation of 0.45 about one time in seven, so the chart is weak evidence. Check: even with 48 months a strong correlation shows only that the two move together. Humidity could follow the rainy season, and so could dust, load and the power supply. A mechanism and a test with one variable changed are still needed. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: Two tests on a motor winding
+
+Of the motors that trip on overcurrent at a plant, about 10% are found to have a winding fault. One motor trips, and an insulation test gives a positive result. A thermal image, taken next, also shows a hot spot. Each test makes mistakes, and the two tests work on different principles, so treat their mistakes as independent.
+
+**Given:**
+- Prior probability of a winding fault: 10%
+- Insulation test: positive for 85% of faulty windings, and for 10% of healthy ones
+- Thermal image: hot spot for 70% of faulty windings, and for 5% of healthy ones
+
+**Find:** the probability of a winding fault after the insulation test, and after both tests.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Count 1000 motors.** 100 have a winding fault and 900 do not. The insulation test is positive for $0.85 \times 100 = 85$ faulty motors and for $0.10 \times 900 = 90$ healthy ones. ✅
+
+2. **After the insulation test.** $85 / (85 + 90) = 0.486$. A positive result moves the belief from 10% to about 49%, close to an even chance. ✅
+
+3. **After the thermal image.** Use 0.486 as the new prior:
+   $$
+   P = \frac{0.486 \times 0.70}{0.486 \times 0.70 + 0.514 \times 0.05} = 0.930
+   $$
+   ✅
+
+4. **Which test told more.** A positive insulation test is $0.85 / 0.10 = 8.5$ times more likely with a fault than without. A hot spot is $0.70 / 0.05 = 14$ times more likely. Each test gets its weight from this ratio, not from how technical it looks. ✅
+
+5. **Answer and check.** <span data-check="48.6" data-unit="%" data-label="Probability of a fault after the insulation test" /> <span data-check="93.0" data-unit="%" data-label="Probability of a fault after both tests" /> One positive test lifts the probability to 49%; the second lifts it to 93%, enough to send the motor for a rewind. Check: after one test, 90 of the 175 positive motors are still healthy, so a decision on one test would send about one healthy motor for every faulty one. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: A new intake filter on the compressors
+
+A plant fits a new intake filter on 12 of its 24 air compressors. The next year, trips on the 12 fitted compressors fall from 30 to 18, and the supplier claims a 40% fall. The other 12 compressors were not changed, and their trips fell from 28 to 22 in the same year, perhaps after a cooler year or a better power supply.
+
+**Given:**
+- Fitted group: 30 trips before, 18 after
+- Control group (not fitted): 28 trips before, 22 after
+- Assume both groups would have changed by the same ratio without the filter
+
+**Find:** the fall in the fitted group, the fall in the control group, the fall that the filter itself explains, and the trips the fitted group would have had without the filter.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Fall in the fitted group.** $18 / 30 = 0.600$, a fall of 40%. This is the supplier's number, and it mixes the filter with everything else that changed. ✅
+
+2. **Fall in the control group.** $22 / 28 = 0.786$, a fall of 21.4% with no filter at all. ✅
+
+3. **Trips the fitted group would have had.** Apply the control ratio: $30 \times 0.786 = 23.6$ trips. ✅
+
+4. **Fall due to the filter.** $18 / 23.6 = 0.764$, so the filter explains a fall of about 23.6%:
+   $$
+   1 - \frac{18/30}{22/28} = 1 - \frac{0.600}{0.786} = 0.236
+   $$
+   ✅
+
+5. **Answer and check.** <span data-check="40" data-unit="%" data-label="Fall in the fitted group" /> <span data-check="21.4" data-unit="%" data-label="Fall in the control group" /> <span data-check="23.6" data-unit="%" data-label="Fall due to the filter" /> The filter is worth a fall of about 24% in trips, not 40%. Check: about half of the claimed fall happened on compressors that never saw the filter, so it cannot be the filter's work. With counts this small, the 24% is itself uncertain, and a second year of both groups would make it firmer. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />

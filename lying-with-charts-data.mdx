@@ -306,6 +306,108 @@ A monitoring screen is a set of charts of sensor data, so every trick in this le
   </Card>
 </CardGrid>
 
+## Practice problems
+
+Each problem asks you to measure how far a chart from this lesson misleads: a picture drawn in three dimensions, a time window chosen after the fact, and two y-axes. The numbers come from a short script.
+
+### Problem 1: Two barrels of diesel
+
+A report compares the diesel saved at two sites in a year: 2,500 litres at site A and 4,000 litres at site B. The designer draws each saving as a barrel, and draws the barrel for site B 1.6 times as tall, 1.6 times as wide and, because it is drawn in three dimensions, 1.6 times as deep.
+
+**Given:**
+- Saving at A: 2,500 litres; saving at B: 4,000 litres
+- Every dimension of barrel B is scaled by the same factor
+- Lie factor $=$ (change shown by the picture) $/$ (change in the data), where a change is the ratio minus 1
+
+**Find:** the ratio in the data, the ratio of the areas and of the volumes of the two barrels, and the lie factor for each.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Ratio in the data.** $4{,}000 / 2{,}500 = 1.6$, so site B saved 60% more. ✅
+
+2. **Ratio of the areas.** A flat picture scaled 1.6 times in height and width has $1.6^2 = 2.56$ times the area. ✅
+
+3. **Ratio of the volumes.** A barrel drawn in three dimensions suggests a volume of $1.6^3 = 4.10$ times. ✅
+
+4. **Lie factors.** For the area: $(2.56 - 1)/(1.6 - 1) = 2.6$. For the volume: $(4.096 - 1)/(1.6 - 1) = 5.16$. ✅
+
+5. **Answer and check.** <span data-check="1.6" data-unit="" data-label="Ratio in the data" /> <span data-check="2.56" data-unit="" data-label="Ratio of the areas" /> <span data-check="4.10" data-unit="" data-label="Ratio of the volumes" /> <span data-check="5.16" data-unit="" data-label="Lie factor for the volume" /> Site B saved 1.6 times as much, but a reader who sees the barrels as containers sees about 4 times as much, and the picture overstates the difference about five times. Check: an honest chart has a lie factor of 1. Two bars of equal width and heights 2,500 and 4,000, or 5 and 8 small barrels of the same size, show 1.6 times. ✅
+
+</Steps>
+
+</details>
+
+### Problem 2: "Use fell 24% after our service"
+
+A contractor serviced a cold store at the end of March and shows a chart of energy use from March to June of this year. The line falls from 49 MWh to 37 MWh. Cold store use follows the seasons, and you have the same months of last year.
+
+**Given:**
+
+| Month | Jan | Feb | Mar | Apr | May | Jun |
+|-------|-----|-----|-----|-----|-----|-----|
+| Last year, MWh | 41 | 44 | 50 | 47 | 42 | 38 |
+| This year, MWh | 40 | 43 | 49 | 45 | 40 | 37 |
+
+- Service at the end of March
+
+**Find:** the fall that the chart shows, the fall from last year to this year for April to June, the same for January to March, and the fall that the service explains.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **The chart's window.** $1 - 37/49 = 0.245$, a fall of 24.5%. Last year, with no service, use fell from March to June by $1 - 38/50 = 24\%$. The window runs from the hottest month to a cool one. ✅
+
+2. **April to June, year on year.** This year $45 + 40 + 37 = 122$ MWh, last year $47 + 42 + 38 = 127$ MWh: a fall of $1 - 122/127 = 3.9\%$. ✅
+
+3. **January to March, year on year.** Before the service: 132 MWh against 135 MWh, a fall of 2.2% that the service cannot explain. ✅
+
+4. **What the service explains.** Compare the two ratios:
+   $$
+   1 - \frac{122/127}{132/135} = 1 - 0.9825 = 0.0175
+   $$
+   ✅
+
+5. **Answer and check.** <span data-check="24.5" data-unit="%" data-label="Fall shown by the chart" /> <span data-check="3.9" data-unit="%" data-label="Year-on-year fall, April to June" /> <span data-check="1.75" data-unit="%" data-label="Fall that the service explains" /> The chart shows a fall of about 24%, the season explains almost all of it, and the service explains about 2%. Check: the same window last year, with no service at all, shows a fall of 24%, so a fall of this size is what the calendar does each year. ✅
+
+</Steps>
+
+</details>
+
+### Problem 3: Two lines that rise together
+
+A plant report shows energy use and output on one chart with two y-axes. The energy line uses the left axis, from 180 to 280 MWh, and rises from 200 to 260 MWh in six months. The output line uses the right axis, from 950 to 1,200 tonnes, and rises from 1,000 to 1,150 tonnes. The two lines lie on top of each other, and the caption says "energy follows output, as it should".
+
+**Given:**
+- Energy: 200 MWh in the first month, 260 MWh in the sixth
+- Output: 1,000 t in the first month, 1,150 t in the sixth
+- Left axis 180 to 280 MWh; right axis 950 to 1,200 t
+
+**Find:** where each line starts and ends as a share of the chart height, the change in percent of each quantity, and the change in energy for each tonne.
+
+<details>
+<summary>**Solution**</summary>
+
+<Steps>
+
+1. **Heights on the chart.** Energy: $(200 - 180)/100 = 0.2$ to $(260 - 180)/100 = 0.8$ of the height. Output: $(1{,}000 - 950)/250 = 0.2$ to $(1{,}150 - 950)/250 = 0.8$. The axes were chosen so the two lines match. ✅
+
+2. **Changes in percent.** Energy rose by $60/200 = 30\%$. Output rose by $150/1{,}000 = 15\%$. Energy rose twice as fast. ✅
+
+3. **Energy for each tonne.** First month: $200{,}000 / 1{,}000 = 200$ kWh per tonne. Sixth month: $260{,}000 / 1{,}150 = 226.1$ kWh per tonne, a rise of 13.0%. ✅
+
+4. **The energy that output does not explain.** At 200 kWh per tonne, 1,150 tonnes need 230 MWh. The plant used 260 MWh, so 30 MWh in the sixth month are unexplained. ✅
+
+5. **Answer and check.** <span data-check="30" data-unit="%" data-label="Rise in energy" /> <span data-check="15" data-unit="%" data-label="Rise in output" /> <span data-check="13.0" data-unit="%" data-label="Rise in energy for each tonne" /> <span data-check="30" data-unit="MWh" data-label="Energy not explained by output, sixth month" /> Energy for each tonne rose by 13%, so the plant became less efficient, while the chart suggested that nothing had changed. Check: a chart of kWh per tonne on one axis would show the rise at once. With two axes, the person who draws the chart decides whether the lines meet. ✅
+
+</Steps>
+
+</details>
+
 ## Exercises
 
 <InArticleAd />
